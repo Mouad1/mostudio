@@ -26,3 +26,9 @@ examples/**/media/
 /inspiration/long/
 
 dist/
+.claude/settings.local.json
+.claude/hooks/moskills-root
+.moskills/runs/
+.claude/settings.local.json
+.claude/hooks/moskills-root
+.moskills/runs/
