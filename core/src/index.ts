@@ -9,7 +9,9 @@ export type {
 } from "./types.ts";
 export { readJson, writeJsonAtomic, writeOutputAtomic } from "./fs/atomic.ts";
 export { hashFiles } from "./hash.ts";
-export type { HashInput } from "./hash.ts";
+export type { HashFilesOptions, HashInput } from "./hash.ts";
+export { copyReflink, HashCache, probeDiskClockNs } from "./hash-cache.ts";
+export type { CopyMode, HashCacheEntry, HashCacheStats } from "./hash-cache.ts";
 export { createProject } from "./project.ts";
 export { latest, readLedger, recordStep } from "./ledger.ts";
 export type { Ledger } from "./ledger.ts";
