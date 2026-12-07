@@ -9,7 +9,9 @@ export type {
 } from "./types.ts";
 export { readJson, writeJsonAtomic, writeOutputAtomic } from "./fs/atomic.ts";
 export { hashFiles } from "./hash.ts";
-export type { HashInput } from "./hash.ts";
+export type { HashFilesOptions, HashInput } from "./hash.ts";
+export { copyReflink, HashCache, probeDiskClockNs } from "./hash-cache.ts";
+export type { CopyMode, HashCacheEntry, HashCacheStats } from "./hash-cache.ts";
 export { createProject } from "./project.ts";
 export { latest, readLedger, recordStep } from "./ledger.ts";
 export type { Ledger } from "./ledger.ts";
@@ -50,3 +52,24 @@ export { scaffoldWorkspace } from "./scaffold.ts";
 export type { ScaffoldEntry } from "./scaffold.ts";
 export { checkSystem, versionAtLeast } from "./system.ts";
 export type { Check, CheckName, SystemDeps } from "./system.ts";
+export {
+  assertNoSecrets,
+  CHANGE_KINDS,
+  findSecretPatterns,
+  mapTimeBackward,
+  mapTimeForward,
+  parseChangeSpec,
+  projectChanges,
+  stepTimeBackward,
+  stepTimeForward,
+} from "./version-diff.ts";
+export type {
+  ChangeKind,
+  ChangeQualifier,
+  CutChange,
+  ProjectedChange,
+  SpanChange,
+  VersionChange,
+  VersionSnapshot,
+  WholeChange,
+} from "./version-diff.ts";
