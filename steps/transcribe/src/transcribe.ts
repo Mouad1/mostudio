@@ -23,6 +23,7 @@ import { darijaPrompt, isFrenchOrEnglish, readsAsFrenchOnly, readsAsMsa } from "
 import { driftedSegments, replaceDrift } from "./drift.ts";
 import { dropCollapsedRuns, dropPromptEcho } from "./echo.ts";
 import { dropHallucinations } from "./hallucinations.ts";
+import { transcribeMoulsot } from "./moulsot.ts";
 import { buildSegments, transcribeWhisperCpp } from "./whisper-cpp.ts";
 import { hasSound, tightenToVoice } from "./voice.ts";
 import type { Segment } from "./whisper-cpp.ts";
@@ -107,6 +108,10 @@ export function createTranscribe(deps: TranscribeDeps = {}): StepModule {
           // no prompt: whisper.cpp large-v3 loops/hallucinates with one (spikes/s1-stt)
           return transcribeWhisperCpp(p, await chunkFile(i, "wav"), { language: lang, env: ctx.env, workDir: cache });
         }
+        if (p.kind === "local" && p.id === "moulsot") {
+          // MoulSot is natively trained on Darija: pass only userPrompt (domain words), never Whisper's long darijaPrompt
+          return transcribeMoulsot(p, await chunkFile(i, "wav"), { language: lang, prompt: userPrompt, env: ctx.env, workDir: cache });
+        }
         throw new Error(`transcribe: unsupported stt provider ${p.id} (${p.kind})`);
       };
 
@@ -135,7 +140,8 @@ export function createTranscribe(deps: TranscribeDeps = {}): StepModule {
         }
         // text with no speech under it goes before any pass is judged: the prompt read back, then 20 ms-per-word runs
         const segs = result.segments.length > 0 ? result.segments : buildSegments(result.words);
-        const echo = dropPromptEcho(result.words, segs, call.prompt);
+        const sentPrompt = provider.id === "moulsot" ? userPrompt : call.prompt;
+        const echo = dropPromptEcho(result.words, segs, sentPrompt);
         const runs = dropCollapsedRuns(echo.words, echo.segments);
         if (echo.dropped > 0) ctx.log(`${label}: dropped ${echo.dropped} word(s) that read the prompt back`);
         if (runs.dropped > 0) ctx.log(`${label}: dropped ${runs.dropped} repeated/translated word(s) with no audio under them (~20 ms each)`);
@@ -155,6 +161,10 @@ export function createTranscribe(deps: TranscribeDeps = {}): StepModule {
         const label = `window ${i + 1}`;
         const callA: Call = { language: "ar", prompt: darijaPrompt(userPrompt) };
         const a = await stt(i, callA, `${label} pass A`);
+        if (a.provider.id === "moulsot") {
+          ctx.log(`${label}: moulsot (native Darija ASR, skipping Whisper drift retries)`);
+          return a;
+        }
         let cur = a.result;
         const frenchFromA = (): number[] => cur.segments.flatMap((s, k) => (a.result.segments.includes(s) && readsAsFrenchOnly(s.text) ? [k] : []));
         const drifted = driftedSegments(cur.segments);

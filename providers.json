@@ -36,6 +36,16 @@
     "priority": { "stt": 3 }
   },
   {
+    "id": "moulsot",
+    "capabilities": ["stt"],
+    "kind": "local",
+    "model": "atlasia/moulsot.v0.3",
+    "limits": {},
+    "reset": { "tz": "UTC" },
+    "flags": { "commercial_ok": true, "trains_on_data": false, "renewable": true },
+    "priority": { "stt": 4 }
+  },
+  {
     "id": "gemini",
     "capabilities": ["llm", "vision", "tts", "image"],
     "kind": "native",
